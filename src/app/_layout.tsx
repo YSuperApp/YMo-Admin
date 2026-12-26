@@ -1,0 +1,14 @@
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+
+import { colors } from '../constants/theme';
+
+export default function RootLayout() {
+  return <>
+    <StatusBar style="dark" />
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+      <Stack.Screen name="index" options={{ title: 'YMo Admin' }} />
+      <Stack.Screen name="+not-found" options={{ title: 'Không tìm thấy trang | YMo Admin' }} />
+    </Stack>
+  </>;
+}
