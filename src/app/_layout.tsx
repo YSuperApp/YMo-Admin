@@ -1,14 +1,21 @@
 import { Stack } from 'expo-router';
+import { BeVietnamPro_400Regular, BeVietnamPro_500Medium, BeVietnamPro_600SemiBold, BeVietnamPro_700Bold, BeVietnamPro_800ExtraBold, useFonts } from '@expo-google-fonts/be-vietnam-pro';
 import { StatusBar } from 'expo-status-bar';
+import { View } from 'react-native';
 
 import { colors } from '../constants/theme';
+import { AuthProvider } from '../contexts/auth-context';
 
 export default function RootLayout() {
+  const [loaded, error] = useFonts({ BeVietnamPro_400Regular, BeVietnamPro_500Medium, BeVietnamPro_600SemiBold, BeVietnamPro_700Bold, BeVietnamPro_800ExtraBold });
+  if (!loaded && !error) return <View style={{ flex: 1, backgroundColor: colors.background }} />;
   return <>
     <StatusBar style="dark" />
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+    <AuthProvider><Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
       <Stack.Screen name="index" options={{ title: 'YMo Admin' }} />
+      <Stack.Screen name="login" options={{ title: 'Đăng nhập | YMo Admin' }} />
+      <Stack.Screen name="dashboard" options={{ title: 'Tổng quan | YMo Admin' }} />
       <Stack.Screen name="+not-found" options={{ title: 'Không tìm thấy trang | YMo Admin' }} />
-    </Stack>
+    </Stack></AuthProvider>
   </>;
 }
