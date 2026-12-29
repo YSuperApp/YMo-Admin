@@ -51,5 +51,23 @@ test-results/
 *.md
 *.mdx
 *.markdown
+# Office registration feature verification and handoff.
+!/tests/
+/tests/*
+!/tests/driver-management.test.mjs
+!/tests/driver-access.test.mjs
+!/tests/driver-editor-render.test.mjs
+!/tests/driver-table.test.mjs
+!/tests/driver-detail.test.mjs
+!/tests/driver-file-preview.test.mjs
+!/tests/driver-date.test.mjs
+!/docs/
+/docs/*
+!/docs/specs/
+/docs/specs/*
+!/docs/specs/driver-management.md
+!/docs/handoffs/
+/docs/handoffs/*
+!/docs/handoffs/driver-management.md
 *.doc
 *.docx

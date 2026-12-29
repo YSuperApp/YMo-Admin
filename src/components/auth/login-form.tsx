@@ -8,6 +8,7 @@ import { validateLogin, type LoginErrors } from '../../utils/login';
 import { DetailNote, DetailPanel } from '../dashboard/detail-panel';
 import { BrandMark, Icon } from '../dashboard/primitives';
 import { useAuth } from '../../contexts/auth-context';
+import { adminLanding } from '../../utils/admin-navigation';
 
 export function LoginForm() {
   const { session, login, sessionError } = useAuth();
@@ -25,12 +26,12 @@ export function LoginForm() {
     if (nextErrors.identifier) { identifierRef.current?.focus(); return; }
     if (nextErrors.password) { passwordRef.current?.focus(); return; }
     setSubmitting(true);
-    try { await login(identifier, password, remember); setPassword(''); router.replace('/dashboard'); }
+    try { const next=await login(identifier, password, remember); setPassword(''); router.replace(adminLanding(next.user)); }
     catch (error) { setNotice(error instanceof Error ? error.message : 'Không thể đăng nhập. Vui lòng thử lại.'); }
     finally { setSubmitting(false); }
   }
 
-  if (session) return <Redirect href="/dashboard" />;
+  if (session) return <Redirect href={adminLanding(session.user)} />;
 
   return <View style={[s.card, compact && s.compactCard]}>
     <View accessibilityLabel="YMo Admin" style={s.brand}>

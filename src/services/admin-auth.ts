@@ -12,22 +12,23 @@ function apiUrl(path: string) {
   if (!base) throw new AuthApiError('Chưa cấu hình máy chủ API cho ứng dụng quản trị.');
   return `${base}/api/admin/${path}`;
 }
-export async function adminRequest<T>(path: string, method = 'GET', body?: unknown, signal?: AbortSignal): Promise<T> {
+export async function adminRequest<T>(path: string, method = 'GET', body?: unknown, signal?: AbortSignal,responseType:'json'|'blob'='json'): Promise<T> {
   const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(), 30000);
   const abort = () => controller.abort(); signal?.addEventListener('abort', abort);
   if (signal?.aborted) controller.abort();
+  const multipart=typeof FormData!=='undefined'&&body instanceof FormData;
   try {
     const response = await fetch(apiUrl(path), {
       method, credentials: 'include', cache: 'no-store', signal: controller.signal,
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-YMo-Admin-Client': 'web' },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      headers: { Accept: responseType==='blob'?'*/*':'application/json', ...(!multipart?{'Content-Type':'application/json'}:{}), 'X-YMo-Admin-Client': 'web' },
+      ...(body === undefined ? {} : { body: multipart?body as FormData:JSON.stringify(body) }),
     });
     if (!response.ok) {
       const problem = await response.json().catch(() => null) as { detail?: string; code?: string } | null;
       const message = problem?.detail || (response.status === 401 ? 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn.' : response.status === 403 ? 'Tài khoản chưa được cấp quyền truy cập chức năng này.' : response.status === 404 ? 'Máy chủ chưa có API này. Vui lòng cập nhật backend.' : 'Không thể xử lý yêu cầu. Vui lòng thử lại.');
       throw new AuthApiError(message, response.status, problem?.code);
     }
-    return response.status === 204 ? undefined as T : await response.json() as T;
+    return response.status === 204 ? undefined as T : responseType==='blob'?await response.blob() as T:await response.json() as T;
   } catch (error) {
     if (signal?.aborted) throw error;
     if (error instanceof AuthApiError) throw error;

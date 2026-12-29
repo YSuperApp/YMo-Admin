@@ -15,6 +15,8 @@ export default function RootLayout() {
       <Stack.Screen name="index" options={{ title: 'YMo Admin' }} />
       <Stack.Screen name="login" options={{ title: 'Đăng nhập | YMo Admin' }} />
       <Stack.Screen name="dashboard" options={{ title: 'Tổng quan | YMo Admin' }} />
+      <Stack.Screen name="drivers" options={{ title: 'Quản lý tài xế | YMo Admin' }} />
+      <Stack.Screen name="driver-registration" options={{ title: 'Tạo mới tài xế | YMo Admin' }} />
       <Stack.Screen name="+not-found" options={{ title: 'Không tìm thấy trang | YMo Admin' }} />
     </Stack></AuthProvider>
   </>;

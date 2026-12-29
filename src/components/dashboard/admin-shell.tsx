@@ -4,12 +4,15 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, Vi
 import { navigation, type Section } from '../../constants/dashboard';
 import { colors, fonts } from '../../constants/theme';
 import { Avatar, BrandMark, Icon, IconButton } from './primitives';
+import { useAuth } from '../../contexts/auth-context';
 
 type SidebarProps = { active: Section; onNavigate: (section: Section) => void; width: number };
 export function Sidebar({ active, onNavigate, width }: SidebarProps) {
+  const {session}=useAuth(); const user=session?.user;
+  const visibleNavigation=navigation.filter(item=>user?.isSuperAdmin||(item.id==='drivers'?user?.permissions.includes('drivers.view'):item.id==='driver-registration'?user?.permissions.includes('drivers.office.register'):false));
   return <View style={[s.sidebar, { width }]}>
     <View style={s.brand}><BrandMark /><View><Text style={s.brandName}>YMo</Text><View style={s.adminTag}><Text style={s.adminText}>Admin</Text></View></View></View>
-    <ScrollView contentContainerStyle={s.navigation} showsVerticalScrollIndicator={false}>{navigation.map(item => <Pressable accessibilityRole="button" accessibilityLabel={item.title} accessibilityState={{ selected: active === item.id }} aria-pressed={active === item.id} key={item.id} onPress={() => onNavigate(item.id)} style={({ pressed, hovered }) => [s.navItem, active === item.id && s.navActive, hovered && active !== item.id && s.navHovered, pressed && { opacity: .7 }]}>
+    <ScrollView contentContainerStyle={s.navigation} showsVerticalScrollIndicator={false}>{visibleNavigation.map(item => <Pressable accessibilityRole="button" accessibilityLabel={item.title} accessibilityState={{ selected: active === item.id }} aria-pressed={active === item.id} key={item.id} onPress={() => onNavigate(item.id)} style={({ pressed, hovered }) => [s.navItem, active === item.id && s.navActive, hovered && active !== item.id && s.navHovered, pressed && { opacity: .7 }]}>
       <Icon name={item.icon} color={active === item.id ? '#FFFFFF' : '#C6CCE8'} size={20} /><Text style={[s.navLabel, width < 200 && { fontSize: 9.5 }, active === item.id && s.navLabelActive]}>{item.title}</Text>{item.expandable && <Icon name="chevron" size={13} color="#969EC6" />}
     </Pressable>)}</ScrollView>
     <View pointerEvents="none" style={s.sidebarArt}><LinearGradient colors={['#4930BC', '#252876']} start={{ x: 1, y: 0 }} end={{ x: 0, y: 1 }} style={s.waveOne} /><View style={s.waveTwo} /></View>
@@ -19,12 +22,12 @@ export function MobileSidebar({ open, onClose, ...props }: SidebarProps & { open
   return <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}><View style={s.drawerOverlay}><Pressable accessibilityRole="button" accessibilityLabel="Đóng menu" onPress={onClose} style={StyleSheet.absoluteFill} /><Sidebar {...props} /><View style={s.drawerClose}><IconButton name="close" label="Đóng menu điều hướng" onPress={onClose} /></View></View></Modal>;
 }
 
-export function AdminHeader({ onMenu, onNotifications, onAccount, unread, name, role }: { onMenu: () => void; onNotifications: () => void; onAccount: () => void; unread: boolean; name: string; role: string }) {
+export function AdminHeader({ onMenu, onNotifications, onAccount, unread, name, role }: { onMenu: () => void; onNotifications?: () => void; onAccount: () => void; unread: boolean; name: string; role: string }) {
   const screenWidth = useWindowDimensions().width;
   return <View style={[s.header, screenWidth >= 1024 && screenWidth < 1280 && { height: 46 }]}><IconButton name="menu" label="Đóng mở thanh điều hướng" onPress={onMenu} /><View style={s.headerRight}>
-    <View style={s.sampleTag}><View style={s.sampleDot} /><Text style={s.sampleText}>YMo Admin</Text></View>
-    <IconButton name="bell" label="Thông báo" onPress={onNotifications} dot={unread} />
-    <Pressable accessibilityRole="button" accessibilityLabel="Tài khoản quản trị viên" onPress={onAccount} style={({ pressed }) => [s.account, pressed && { opacity: .65 }]}><Avatar name={name} size={32} index={1} /><View><Text style={s.accountName}>{name}</Text><Text style={s.accountRole}>{role}</Text></View><Icon name="chevron" size={15} /></Pressable>
+    {screenWidth>=600&&<View style={s.sampleTag}><View style={s.sampleDot} /><Text style={s.sampleText}>YMo Admin</Text></View>}
+    {onNotifications&&<IconButton name="bell" label="Thông báo" onPress={onNotifications} dot={unread} />}
+    <Pressable accessibilityRole="button" accessibilityLabel="Tài khoản quản trị viên" onPress={onAccount} style={({ pressed }) => [s.account, pressed && { opacity: .65 }]}><Avatar name={name} size={32} index={1} /><View style={screenWidth<600?{maxWidth:120}:undefined}><Text numberOfLines={1} style={s.accountName}>{name}</Text><Text numberOfLines={1} style={s.accountRole}>{role}</Text></View><Icon name="chevron" size={15} /></Pressable>
   </View></View>;
 }
 

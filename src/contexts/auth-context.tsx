@@ -5,7 +5,7 @@ import { currentSession, loginAdmin, logoutAdmin, type AdminSession } from '../s
 
 type AuthState = {
   session: AdminSession | null; checking: boolean; sessionError: string;
-  login: (email: string, password: string, rememberMe: boolean) => Promise<void>;
+  login: (email: string, password: string, rememberMe: boolean) => Promise<AdminSession>;
   logout: () => Promise<void>; refresh: () => Promise<void>;
 };
 const AuthContext = createContext<AuthState | null>(null);
@@ -32,7 +32,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, [refresh]);
   const login = useCallback(async (email: string, password: string, remember: boolean) => {
     ++generation.current; busy.current = true; setSessionError('');
-    try { const next = await loginAdmin(email, password, remember); if (mounted.current) setSession(next); }
+    try { const next = await loginAdmin(email, password, remember); if (mounted.current) setSession(next); return next; }
     finally { busy.current = false; if (mounted.current) setChecking(false); }
   }, []);
   const logout = useCallback(async () => {

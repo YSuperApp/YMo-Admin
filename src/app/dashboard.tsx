@@ -1,5 +1,5 @@
 import type { Metadata } from 'expo-router/server';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -24,16 +24,22 @@ const metricLabels = ['Tổng chuyến xe', 'Tài xế đang hoạt động', 'K
 export function generateMetadata(): Metadata { return { title: 'Tổng quan | YMo Admin', description: 'Không gian quản trị vận hành và theo dõi dịch vụ YMo.' }; }
 
 export default function DashboardScreen() {
-  return <AuthGate><DashboardContent /></AuthGate>;
+  const {section} = useLocalSearchParams<{section?:string}>();
+  return <AuthGate><DashboardContent key={section??'overview'} requestedSection={section} /></AuthGate>;
 }
 
-function DashboardContent() {
+function DashboardContent({requestedSection}:{requestedSection?:string}) {
   const { session, logout } = useAuth(); const user = session?.user;
   const [loggingOut, setLoggingOut] = useState(false); const [logoutError, setLogoutError] = useState('');
   const { width } = useWindowDimensions(); const desktop = width >= 1024; const compact = width < 600;
   const [collapsed, setCollapsed] = useState(false); const [drawer, setDrawer] = useState(false);
   const [range, setRange] = useState<Range>('today'); const [dateOpen, setDateOpen] = useState(false);
-  const [panel, setPanel] = useState<Panel | null>(null); const [seen, setSeen] = useState(false);
+  const [panel, setPanel] = useState<Panel | null>(() => {
+    if(requestedSection==='account'||requestedSection==='notifications')return {kind:requestedSection};
+    if(requestedSection==='trips')return {kind:'trips'};
+    if(requestedSection&&requestedSection!=='overview'&&navigation.some(item=>item.id===requestedSection))return {kind:'section',section:requestedSection as Section};
+    return null;
+  }); const [seen, setSeen] = useState(false);
   const { data, loading, error, reload } = useAdminOverview(range);
   const active = panel?.kind === 'section' ? panel.section : panel?.kind === 'trips' ? 'trips' : 'overview';
   const pending = data ? queueItems(data.queues) : [];
@@ -45,6 +51,8 @@ function DashboardContent() {
   }));
   function navigate(section: Section) {
     setDrawer(false); setDateOpen(false);
+    if(section==='drivers'){router.push('/drivers');return;}
+    if(section==='driver-registration'){router.push('/driver-registration');return;}
     setPanel(section === 'overview' ? null : section === 'trips' ? { kind: 'trips' } : { kind: 'section', section });
   }
   async function signOut() {
