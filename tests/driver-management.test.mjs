@@ -33,3 +33,27 @@ test('existing contract content survives detail-to-form conversion',()=>{
  const detail={contractVersion:'1.0',onboarding:{profile:{fullName:'Driver'},vehicle:null,documents:{contract:{content:'Signed prepared terms',version:'1.0',isAccepted:true,signedAt:'2026-12-20T17:00:00Z'}}}};
  const form=officeFormFromDetail(detail);assert.equal(form.contractContent,'Signed prepared terms');assert.equal(form.contractAccepted,true);assert.equal(form.contractSignedDate,'2026-12-21');
 });
+
+test('office bank fields round trip and preserve leading zeroes',()=>{
+ const form={...newOfficeForm(),bankCode:'VCB',bankAccountNumber:'00123456789',bankAccountHolderName:' NGUYEN VAN A '};
+ assert.deepEqual(officePayload(form).bank,{bankCode:'VCB',accountNumber:'00123456789',accountHolderName:'NGUYEN VAN A'});
+ const detail={contractVersion:'1.0',bank:{bankCode:'VCB',bankName:'Vietcombank',accountNumber:'00123456789',accountHolderName:'NGUYEN VAN A'},onboarding:{profile:{},vehicle:null,documents:{}}};
+ const saved=officeFormFromDetail(detail);
+ assert.equal(saved.bankCode,'VCB');assert.equal(saved.bankAccountNumber,'00123456789');assert.equal(saved.bankAccountHolderName,'NGUYEN VAN A');
+});
+
+test('bank is optional in a draft but partial or invalid bank details cannot be saved',()=>{
+ assert.equal(officePayload(newOfficeForm()).bank,null);
+ for(const values of [{bankCode:'VCB'},{bankAccountNumber:'123'},{bankCode:'VCB',bankAccountNumber:'12x',bankAccountHolderName:'NAME'},{bankCode:'VCB',bankAccountNumber:'1'.repeat(51),bankAccountHolderName:'NAME'}]){
+  assert.throws(()=>officePayload({...newOfficeForm(),...values}),/ngân hàng|tài khoản/i);
+ }
+});
+
+test('driver phone numbers round trip as text, allow formatting, and reject malformed input',()=>{
+ const form={...newOfficeForm(),phoneNumber:'090 123 4567'};
+ assert.equal(officePayload(form).profile.phoneNumber,'0901234567');
+ const detail={contractVersion:'1.0',onboarding:{profile:{phoneNumber:'0901234567'},vehicle:null,documents:{}}};
+ assert.equal(officeFormFromDetail(detail).phoneNumber,'0901234567');
+ assert.equal(officePayload(newOfficeForm()).profile.phoneNumber,'');
+ for(const phoneNumber of ['abc','123','+1234567890123456','090\n1234567'])assert.throws(()=>officePayload({...form,phoneNumber}),/điện thoại/i);
+});

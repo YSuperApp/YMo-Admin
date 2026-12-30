@@ -10,6 +10,8 @@ import Check from 'lucide-react-native/icons/check';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import CircleHelp from 'lucide-react-native/icons/circle-help';
+import MessageSquareWarning from 'lucide-react-native/icons/message-square-warning';
+import MessagesSquare from 'lucide-react-native/icons/messages-square';
 import Coins from 'lucide-react-native/icons/coins';
 import House from 'lucide-react-native/icons/house';
 import Menu from 'lucide-react-native/icons/menu';
@@ -33,7 +35,7 @@ import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { statusLabels, type TripStatus } from '../../constants/dashboard';
 import { colors, fonts } from '../../constants/theme';
 
-const icons = { home: House, bag: BriefcaseBusiness, driver: UserRound, users: UsersRound, finance: Wallet, ticket: TicketPercent, support: CircleHelp, chart: ChartNoAxesCombined, settings: Settings, menu: Menu, bell: Bell, chevron: ChevronDown, right: ChevronRight, arrow: ArrowRight, up: ArrowUp, car: CarFront, bike: Bike, coins: Coins, calendar: CalendarDays, check: Check, warning: TriangleAlert, close: X, search: Search, mail: Mail, lock: LockKeyhole, eye: Eye, eyeOff: EyeOff, login: LogIn };
+const icons = { home: House, bag: BriefcaseBusiness, driver: UserRound, users: UsersRound, finance: Wallet, ticket: TicketPercent, support: CircleHelp, complaints: MessageSquareWarning, consultation: MessagesSquare, chart: ChartNoAxesCombined, settings: Settings, menu: Menu, bell: Bell, chevron: ChevronDown, right: ChevronRight, arrow: ArrowRight, up: ArrowUp, car: CarFront, bike: Bike, coins: Coins, calendar: CalendarDays, check: Check, warning: TriangleAlert, close: X, search: Search, mail: Mail, lock: LockKeyhole, eye: Eye, eyeOff: EyeOff, login: LogIn };
 export type IconName = keyof typeof icons;
 export function Icon({ name, size = 20, color = colors.ink, strokeWidth = 1.8 }: { name: IconName; size?: number; color?: string; strokeWidth?: number }) {
   const Component = icons[name];

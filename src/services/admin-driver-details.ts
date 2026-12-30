@@ -31,5 +31,5 @@ export async function getDriverTrips(id:string,currentPage:number,signal?:AbortS
  for(const row of value.items)if(!['completed','cancelled'].includes(String(row.status))||!date(row.endedAt)||typeof row.tripCode!=='string'||typeof row.tripId!=='string'||typeof row.pickupLabel!=='string'||typeof row.destinationLabel!=='string'||row.fareAmount!==null&&(typeof row.fareAmount!=='string'||!/^\d+(\.\d+)?$/.test(row.fareAmount)))throw invalid();
  return value as DetailPage<DriverTrip>;
 }
-export async function updateDriverRecord(id:string,input:{fullName:string;dateOfBirth:string;gender:number;operatingArea:string}){return decodeOfficeDetail(await adminRequest(`drivers/${id}/record`,'PUT',input));}
+export async function updateDriverRecord(id:string,input:{phoneNumber?:string;fullName:string;dateOfBirth:string;gender:number;operatingArea:string}){return decodeOfficeDetail(await adminRequest(`drivers/${id}/record`,'PUT',input));}
 export function addDriverNote(id:string,content:string){return adminRequest<void>(`drivers/${id}/notes`,'POST',{content});}

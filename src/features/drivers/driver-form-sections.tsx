@@ -1,16 +1,15 @@
-import {useState} from 'react';
 import {Text,View} from 'react-native';
 import {Button,Check,Choices,Field,FileField,Section,driverUi as ui} from './driver-controls';
-import {contractTemplate,type OfficeForm,type TextFieldKey} from './driver-model';
-import {printDriverContract} from './contract-print';
+import type {OfficeForm,TextFieldKey} from './driver-model';
 import {DriverPersonalProfile} from './driver-personal-profile';
+import {DriverBankSection} from './driver-bank-section';
 
-type Props={step:number;form:OfficeForm;driverId:string;email:string;disabled:boolean;readOnly:boolean;change:(key:TextFieldKey,value:string)=>void;setVehicle:(value:number)=>void;acceptContract:()=>void;upload:(key:TextFieldKey,file:File)=>void;onError:(message:string)=>void};
-export function DriverFormSections({step,form:f,driverId,email,disabled,readOnly,change,setVehicle,acceptContract,upload,onError}:Props){
- const [company,setCompany]=useState(''),[address,setAddress]=useState(''),[representative,setRepresentative]=useState('');
+type Props={step:number;form:OfficeForm;driverId:string;disabled:boolean;readOnly:boolean;change:(key:TextFieldKey,value:string)=>void;setVehicle:(value:number)=>void;acceptContract:()=>void;upload:(key:TextFieldKey,file:File)=>void};
+export function DriverFormSections({step,form:f,driverId,disabled,readOnly,change,setVehicle,acceptContract,upload}:Props){
  const fields=(items:[TextFieldKey,string,boolean?][])=> <View style={ui.grid}>{items.map(([key,label,date])=><View key={key} style={ui.column}><Field label={label} value={f[key]} onChange={value=>change(key,value)} disabled={disabled} date={date}/></View>)}</View>;
  const files=(items:[TextFieldKey,string][])=> <View style={ui.grid}>{items.map(([key,label])=><View key={key} style={ui.column}><FileField label={label} fileKey={f[key]} driverId={driverId} disabled={disabled} readOnly={readOnly} onPick={file=>upload(key,file)}/></View>)}</View>;
  if(step===0)return <DriverPersonalProfile form={f} driverId={driverId} disabled={disabled} readOnly={readOnly} change={change} upload={upload}/>;
+ if(step===3)return <DriverBankSection form={f} disabled={disabled} readOnly={readOnly} change={change}/>;
  if(step===1)return <Section title="Phương tiện đăng ký" description="Mỗi tài xế đăng ký một phương tiện sử dụng để nhận chuyến.">
   <Choices radio label="Loại phương tiện" value={String(f.vehicleType)} options={[{label:'Xe máy',value:'1'},{label:'Ô tô',value:'2'}]} onChange={value=>setVehicle(Number(value))} disabled={disabled}/>
   {fields([['brand','Hãng / dòng xe'],['color','Màu xe'],['licensePlate','Biển số xe']])}
@@ -37,15 +36,9 @@ export function DriverFormSections({step,form:f,driverId,email,disabled,readOnly
   </Section>}
  </>;
  return <>
-  <Section title="Soạn hợp đồng tài xế" description="Nhập đơn vị ký kết, chèn mẫu và hoàn thiện nội dung thỏa thuận trước khi in.">
+  <Section title="Thông tin hợp đồng" description="Nhập số hợp đồng, ngày ký và tải lên bản hợp đồng đã ký.">
    {fields([['contractNumber','Số hợp đồng'],['contractSignedDate','Ngày ký hợp đồng',true]])}
    <Text style={ui.muted}>Phiên bản hợp đồng: {f.contractVersion}</Text>
-   {!readOnly&&<>
-    <View style={ui.grid}><View style={ui.column}><Field label="Đơn vị ký kết" value={company} onChange={setCompany} disabled={disabled}/></View><View style={ui.column}><Field label="Địa chỉ đơn vị" value={address} onChange={setAddress} disabled={disabled}/></View><View style={ui.column}><Field label="Người đại diện / chức vụ" value={representative} onChange={setRepresentative} disabled={disabled}/></View></View>
-    {!f.contractContent.trim()&&<View style={ui.actions}><Button secondary label="Chèn mẫu hợp đồng" disabled={disabled} onPress={()=>change('contractContent',contractTemplate(f,{company,address,representative}).replace('[điền email tài xế]',email))}/></View>}
-   </>}
-   <Field label="Nội dung hợp đồng" value={f.contractContent} onChange={value=>change('contractContent',value)} multiline disabled={disabled}/>
-   <View style={ui.actions}><Button label="In / lưu PDF hợp đồng" secondary disabled={!f.contractContent.trim()} onPress={()=>{try{printDriverContract(f.contractContent);}catch(error){onError(error instanceof Error?error.message:'Chưa mở được bản in.');}}}/></View>
   </Section>
   <Section title="Lưu hợp đồng đã ký" description="Sau khi hai bên ký, tải lên bản scan hoặc ảnh hợp đồng đầy đủ.">
    {files([['contractFile','Bản hợp đồng đã ký']])}

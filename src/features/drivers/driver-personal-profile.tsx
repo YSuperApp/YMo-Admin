@@ -1,21 +1,43 @@
-import {useState} from 'react';
-import {Platform,Pressable,StyleSheet,Text,View} from 'react-native';
+import {useEffect,useState} from 'react';
+import {ActivityIndicator,Image,Platform,Pressable,StyleSheet,Text,View} from 'react-native';
 import ImagePlus from 'lucide-react-native/icons/image-plus';
 import Check from 'lucide-react-native/icons/check';
 import {fonts} from '../../constants/theme';
+import {officeFile} from '../../services/admin-drivers';
 import {Field} from './driver-controls';
 import {DetailIcon} from './driver-detail-ui';
 import {DriverFilePreview} from './driver-file-preview';
+import {previewFormat} from './driver-file-preview-model';
 import {intakeUi as ui} from './driver-intake-ui';
 import type {OfficeForm,TextFieldKey} from './driver-model';
 
 export function DriverPersonalProfile({form:f,driverId,disabled,readOnly,change,upload}:{form:OfficeForm;driverId:string;disabled:boolean;readOnly:boolean;change:(key:TextFieldKey,value:string)=>void;upload:(key:TextFieldKey,file:File)=>void}){
  const [preview,setPreview]=useState(false);
+ const [avatar,setAvatar]=useState<{driverId:string;fileKey:string;uri:string}|null>(null);
+ const [failedAvatar,setFailedAvatar]=useState('');
+ const avatarKey=driverId+':'+f.avatarUrl;
+ const avatarUri=avatar?.driverId===driverId&&avatar.fileKey===f.avatarUrl?avatar.uri:'';
+ useEffect(()=>{
+  if(Platform.OS!=='web'||!f.avatarUrl)return;
+  const scope=new AbortController();let objectUrl='';
+  void (async()=>{
+   try{
+    const blob=await officeFile(driverId,f.avatarUrl,scope.signal);
+    const mime=previewFormat(new Uint8Array(await blob.slice(0,16).arrayBuffer()));
+    if(scope.signal.aborted)return;
+    if(!mime?.startsWith('image/'))throw Error('Invalid portrait image');
+    objectUrl=URL.createObjectURL(new Blob([blob],{type:mime}));
+    setAvatar({driverId,fileKey:f.avatarUrl,uri:objectUrl});setFailedAvatar('');
+   }catch{if(!scope.signal.aborted)setFailedAvatar(avatarKey);}
+  })();
+  return()=>{scope.abort();if(objectUrl)URL.revokeObjectURL(objectUrl);};
+ },[driverId,f.avatarUrl,avatarKey]);
  return <View style={ui.card}>
   <View style={ui.cardHeading}><DetailIcon name="user" size={26}/><View style={{flex:1,minWidth:0}}><Text accessibilityRole="header" aria-level={2} style={ui.cardTitle}>Hồ sơ cá nhân</Text><Text style={ui.description}>Thông tin đối chiếu với giấy tờ gốc do tài xế cung cấp.</Text></View></View>
   <View style={ui.grid}>
    <View style={ui.column}>
     <Field label="Họ và tên" required icon={<DetailIcon name="user" size={17} color="#61718B"/>} value={f.fullName} onChange={value=>change('fullName',value)} disabled={disabled} placeholder="Nhập họ và tên tài xế"/>
+    <Field label="Số điện thoại" phone icon={<DetailIcon name="phone" size={17} color="#61718B"/>} value={f.phoneNumber} onChange={value=>change('phoneNumber',value)} disabled={disabled} placeholder="Ví dụ: 0901234567"/>
     <View style={s.genderField}><Text style={ui.label}>Giới tính<Text style={ui.required}> *</Text></Text><View style={s.options}>{[{label:'Nam',value:'1'},{label:'Nữ',value:'2'},{label:'Khác',value:'3'},{label:'Không khai báo',value:'0'}].map(item=><Pressable key={item.value} accessibilityRole="radio" accessibilityLabel={item.label} accessibilityState={{checked:f.gender===item.value,disabled}} aria-checked={f.gender===item.value} disabled={disabled} onPress={()=>change('gender',item.value)} style={[s.option,f.gender===item.value&&s.selected]}><View style={[s.radio,f.gender===item.value&&s.selectedRadio]}>{f.gender===item.value&&<View style={s.radioDot}/>}</View><Text style={[s.optionText,f.gender===item.value&&s.selectedText]}>{item.label}</Text></Pressable>)}</View></View>
    </View>
    <View style={ui.column}>
@@ -27,7 +49,7 @@ export function DriverPersonalProfile({form:f,driverId,disabled,readOnly,change,
    <Text style={ui.label}>Ảnh chân dung tài xế<Text style={ui.required}> *</Text></Text>
    <View style={s.avatarRow}>
     <View style={[s.upload,disabled&&s.disabled]}>
-     <ImagePlus size={27} color="#0866FF" aria-hidden/><Text style={s.uploadTitle}>{f.avatarUrl?'Đã tải ảnh lên':readOnly?'Chưa có ảnh':'Tải ảnh lên'}</Text><Text style={s.uploadCopy}>JPG, PNG, WebP (tối đa 5 MB)</Text>
+     {avatarUri&&failedAvatar!==avatarKey?<Image accessibilityLabel="Ảnh chân dung tài xế đã tải lên" source={{uri:avatarUri}} resizeMode="contain" style={{width:'100%',height:160}} onError={()=>setFailedAvatar(avatarKey)}/>:f.avatarUrl&&Platform.OS==='web'&&failedAvatar!==avatarKey?<ActivityIndicator accessibilityLabel="Đang tải ảnh chân dung" color="#0866FF"/>:<ImagePlus size={27} color="#0866FF" aria-hidden/>}<Text style={s.uploadTitle}>{f.avatarUrl?'Đã tải ảnh lên':readOnly?'Chưa có ảnh':'Tải ảnh lên'}</Text><Text style={s.uploadCopy}>{failedAvatar===avatarKey?'Chưa hiển thị được ảnh. Bấm Xem ảnh đã lưu để thử lại.':'JPG, PNG, WebP (tối đa 5 MB)'}</Text>
      {!readOnly&&Platform.OS==='web'&&<input type="file" aria-label="Tải ảnh chân dung tài xế" accept=".jpg,.jpeg,.png,.webp" disabled={disabled} onChange={event=>{const file=event.target.files?.[0];if(file)upload('avatarUrl',file);event.target.value='';}} style={{position:'absolute',inset:0,width:'100%',height:'100%',opacity:0,cursor:disabled?'default':'pointer'}}/>}
      {!readOnly&&Platform.OS!=='web'&&<Text style={s.uploadCopy}>Tải ảnh bằng trình duyệt.</Text>}
     </View>

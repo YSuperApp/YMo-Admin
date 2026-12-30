@@ -23,7 +23,7 @@ function DriversContent({registration}:{registration:boolean}){
  const canView=!!user&&(user.isSuperAdmin||user.permissions.includes(registration?'drivers.office.register':'drivers.view'));
  const canRegister=!!user&&(user.isSuperAdmin||user.permissions.includes('drivers.office.register'));
  const active=registration?'driver-registration':'drivers';
- function navigate(section:NavigationSection){setDrawer(false);if(section===active)return;if(section==='drivers'||section==='driver-registration'){router.push(section==='drivers'?'/drivers':'/driver-registration');return;}router.push({pathname:'/dashboard',params:{section}});}
+ function navigate(section:NavigationSection){setDrawer(false);if(section===active)return;if(section==='trips'){router.push('/trips');return;}if(section==='drivers'||section==='driver-registration'){router.push(section==='drivers'?'/drivers':'/driver-registration');return;}router.push({pathname:'/dashboard',params:{section}});}
  async function signOut(){if(signingOut)return;setSigningOut(true);setAccountError('');try{await logout();router.replace('/login');}catch(error){setAccountError(error instanceof Error?error.message:'Chưa đăng xuất được.');}finally{setSigningOut(false);}}
  if(!user)return null;
  return <SafeAreaView edges={['top','left','right','bottom']} style={s.screen}><View style={s.shell}>

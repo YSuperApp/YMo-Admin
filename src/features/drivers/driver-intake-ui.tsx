@@ -5,7 +5,7 @@ import {fonts} from '../../constants/theme';
 import {DetailIcon} from './driver-detail-ui';
 import {driverStatusColors,driverStatusLabels} from './driver-model';
 
-export const intakeSteps=[{label:'Hồ sơ cá nhân',description:'Thông tin cơ bản của tài xế'},{label:'Phương tiện',description:'Thông tin xe sử dụng'},{label:'Giấy tờ',description:'Căn cước, bằng lái, đăng ký xe'},{label:'Hợp đồng',description:'Thông tin hợp đồng & cam kết'}];
+export const intakeSteps=[{label:'Hồ sơ cá nhân',description:'Thông tin cơ bản của tài xế'},{label:'Phương tiện',description:'Thông tin xe sử dụng'},{label:'Giấy tờ',description:'Căn cước, bằng lái, đăng ký xe'},{label:'Ngân hàng',description:'Tài khoản thụ hưởng của tài xế'},{label:'Hợp đồng',description:'Thông tin hợp đồng & cam kết'}];
 
 export function DriverIntakeHeader({status,busy,onClose}:{status?:number;busy:boolean;onClose:()=>void}){
  return <View style={intakeUi.header}>

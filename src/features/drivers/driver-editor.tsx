@@ -42,12 +42,12 @@ export function DriverEditor({driverId,canRegister,onClose,onChanged,initialStep
    {loading?<ActivityIndicator color={colors.primary}/>:!detail?<View style={ui.actions}><Button secondary label="Về danh sách tài xế" onPress={onClose}/></View>:<>
     <DriverIntakeSteps step={step} busy={busy} onChange={setStep}/>
     {readOnly&&<Text style={ui.message}>{forceReadOnly?'Hồ sơ đang ở chế độ xem.':!canRegister?'Thông tin hồ sơ đã lưu. Các thao tác quản lý hiển thị theo quyền được cấp.':!detail.officeRegistration?'Hồ sơ hiện có của tài xế. Bạn có thể xem thông tin và giấy tờ đã lưu.':detail.onboarding.profile.status===3?'Tài xế đã được kích hoạt. Hồ sơ này đang ở chế độ xem.':'Hồ sơ hiện không ở trạng thái cho phép chỉnh sửa.'}</Text>}
-    <DriverFormSections step={step} form={form} driverId={id!} email={detail.username} disabled={disabled} readOnly={readOnly} change={change} setVehicle={value=>{setForm(previous=>({...previous,vehicleType:value,seatCount:value===1?'2':'4'}));setDirty(true);}} acceptContract={()=>{setForm(previous=>({...previous,contractAccepted:!previous.contractAccepted}));setDirty(true);}} upload={(key,file)=>void upload(key,file)} onError={setError}/>
+    <DriverFormSections step={step} form={form} driverId={id!} disabled={disabled} readOnly={readOnly} change={change} setVehicle={value=>{setForm(previous=>({...previous,vehicleType:value,seatCount:value===1?'2':'4'}));setDirty(true);}} acceptContract={()=>{setForm(previous=>({...previous,contractAccepted:!previous.contractAccepted}));setDirty(true);}} upload={(key,file)=>void upload(key,file)}/>
     {!canRegister&&<DriverReview detail={detail} onUpdated={value=>{setDetail(value);setForm(officeFormFromDetail(value));setError('');setMessage('Đã cập nhật hồ sơ tài xế.');onChanged();}} onError={setError}/>}
-    {!readOnly&&step===3&&<Section title="Xác nhận đăng ký tại trụ sở">
+    {!readOnly&&step===4&&<Section title="Xác nhận đăng ký tại trụ sở">
      <Check label="Đã đối chiếu đầy đủ giấy tờ gốc với tài xế tại trụ sở" checked={originals} onChange={()=>setOriginals(!originals)} disabled={busy}/>
      <Text style={ui.muted}>Sau khi xác nhận, hồ sơ và phương tiện được duyệt, tài khoản chuyển sang hoạt động. Tài xế tự đăng nhập để bắt đầu làm việc.</Text>
-     <View style={ui.actions}><Button label="Xác nhận và kích hoạt tài xế" onPress={()=>setConfirm(true)} disabled={busy||!originals||!form.contractAccepted||!form.contractFile||!form.contractContent.trim()}/></View>
+     <View style={ui.actions}><Button label="Xác nhận và kích hoạt tài xế" onPress={()=>setConfirm(true)} disabled={busy||!originals||!form.contractAccepted||!form.contractFile}/></View>
     </Section>}
     {!readOnly&&detail.issues.length>0&&<View style={s.issues}><Text style={s.issuesTitle}>Hồ sơ còn cần hoàn thiện</Text>{detail.issues.map(issue=><Text key={issue.code} style={s.issue}>• {issue.message}</Text>)}<Text style={ui.muted}>Danh sách cập nhật sau khi lưu hồ sơ.</Text></View>}
     <View style={s.bottom}>
@@ -55,7 +55,7 @@ export function DriverEditor({driverId,canRegister,onClose,onChanged,initialStep
      <View style={ui.actions}>
       {step>0&&<TableButton label="Bước trước" icon={ArrowLeft} onPress={()=>setStep(step-1)} disabled={busy}/>}
       {!readOnly&&<TableButton label={busy?'Đang lưu…':'Lưu nháp'} icon={Save} onPress={()=>void save()} disabled={busy}/>}
-      {step<3&&<TableButton label="Bước tiếp theo" icon={ArrowRight} primary onPress={()=>setStep(step+1)} disabled={busy}/>}
+      {step<4&&<TableButton label="Bước tiếp theo" icon={ArrowRight} primary onPress={()=>setStep(step+1)} disabled={busy}/>}
      </View>
     </View>
    </>}

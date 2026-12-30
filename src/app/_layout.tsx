@@ -15,6 +15,11 @@ export default function RootLayout() {
       <Stack.Screen name="index" options={{ title: 'YMo Admin' }} />
       <Stack.Screen name="login" options={{ title: 'Đăng nhập | YMo Admin' }} />
       <Stack.Screen name="dashboard" options={{ title: 'Tổng quan | YMo Admin' }} />
+      <Stack.Screen name="trips" options={{ title: 'Chuyến xe | YMo Admin' }} />
+      <Stack.Screen name="consultation" options={{ title: 'Tư vấn tài xế | YMo Admin' }} />
+      <Stack.Screen name="platform-fee" options={{ title: 'Phí nền tảng | YMo Admin' }} />
+      <Stack.Screen name="withdrawals" options={{ title: 'Yêu cầu rút tiền | YMo Admin' }} />
+      <Stack.Screen name="withdrawals/[id]" options={{ title: 'Chi tiết yêu cầu rút tiền | YMo Admin' }} />
       <Stack.Screen name="drivers" options={{ title: 'Quản lý tài xế | YMo Admin' }} />
       <Stack.Screen name="driver-registration" options={{ title: 'Tạo mới tài xế | YMo Admin' }} />
       <Stack.Screen name="+not-found" options={{ title: 'Không tìm thấy trang | YMo Admin' }} />

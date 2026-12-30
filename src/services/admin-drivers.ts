@@ -4,8 +4,10 @@ export type DriverStatus=0|1|2|3|4|5|6;
 export type DriverListItem={id:string;username:string;fullName:string|null;status:DriverStatus;isOnline:boolean;operatingArea:string|null;vehicleType:1|2|null;licensePlate:string|null;lastLoginAt:string|null;avatarUrl?:string|null;seatCount?:number|null;joinedAt?:string|null;updatedAt?:string|null};
 export type DriverListPage={items:DriverListItem[];page:number;pageSize:number;totalCount:number};
 export type Paper=Record<string,string|number|boolean|null>;
-export type OfficeDriverDetail={username:string;officeRegistration:boolean;editable:boolean;contractVersion:string;issues:{code:string;message:string}[];onboarding:{
- profile:{id:string;fullName:string|null;avatarUrl:string|null;dateOfBirth:string|null;gender:number|null;operatingArea:string|null;status:DriverStatus;isOnline:boolean};
+export type DriverBankOption={code:string;shortName:string;name:string;logoUrl:string};
+export type OfficeBank={id:string;bankCode:string;bankName:string;accountNumber:string;accountHolderName:string;createdAt:string;updatedAt:string};
+export type OfficeDriverDetail={username:string;officeRegistration:boolean;editable:boolean;contractVersion:string;bank?:OfficeBank|null;issues:{code:string;message:string}[];onboarding:{
+ profile:{id:string;phoneNumber?:string|null;fullName:string|null;avatarUrl:string|null;dateOfBirth:string|null;gender:number|null;operatingArea:string|null;status:DriverStatus;isOnline:boolean};
  vehicle:{id:string;vehicleType:1|2;brand:string|null;color:string|null;licensePlate:string|null;seatCount:number|null;status:number}|null;
  documents:{identityCard:Paper|null;drivingLicense:Paper|null;contract:Paper|null;vehicleRegistration:Paper|null;vehicleInspection:Paper|null};
 }};
@@ -32,6 +34,7 @@ export function decodeOfficeDetail(value:unknown):OfficeDriverDetail{
  if(typeof p.id!=='string'||!guid.test(p.id)||!Number.isInteger(p.status)||Number(p.status)<0||Number(p.status)>6||typeof p.isOnline!=='boolean')throw invalid();
  for(const key of ['fullName','avatarUrl','dateOfBirth','operatingArea'])if(!nullableText(p[key]))throw invalid();
  if(p.gender!==null&&(!Number.isInteger(p.gender)||Number(p.gender)<0||Number(p.gender)>3))throw invalid();
+ if(p.phoneNumber!==undefined&&p.phoneNumber!==null&&(typeof p.phoneNumber!=='string'||!/^\+?\d{7,15}$/.test(p.phoneNumber)))throw invalid();
  const vehicle=value.onboarding.vehicle;
  if(vehicle!==null){
   if(!object(vehicle)||typeof vehicle.id!=='string'||!guid.test(vehicle.id)||![1,2].includes(Number(vehicle.vehicleType))||!Number.isInteger(vehicle.vehicleType)||!Number.isInteger(vehicle.status)||Number(vehicle.status)<0||Number(vehicle.status)>5)throw invalid();
@@ -46,7 +49,18 @@ export function decodeOfficeDetail(value:unknown):OfficeDriverDetail{
   }
  }
  for(const issue of value.issues)if(!object(issue)||typeof issue.code!=='string'||typeof issue.message!=='string')throw invalid();
+ if(value.bank!=null){const bank=value.bank;if(!object(bank)||typeof bank.id!=='string'||!guid.test(bank.id))throw invalid();for(const [key,max] of [['bankCode',20],['bankName',150],['accountNumber',50],['accountHolderName',150]] as const)if(typeof bank[key]!=='string'||!bank[key].trim()||bank[key].length>max)throw invalid();}
  return value as OfficeDriverDetail;
+}
+export async function driverBankOptions(signal?:AbortSignal):Promise<DriverBankOption[]>{
+ const value=await adminRequest<unknown>('drivers/banks','GET',undefined,signal);
+ if(!Array.isArray(value)||value.length<1||value.length>200)throw invalid();
+ const codes=new Set<string>();
+ for(const bank of value){
+  if(!object(bank)||typeof bank.code!=='string'||!bank.code.trim()||bank.code.length>20||codes.has(bank.code)||typeof bank.shortName!=='string'||!bank.shortName.trim()||bank.shortName.length>150||typeof bank.name!=='string'||!bank.name.trim()||bank.name.length>150||typeof bank.logoUrl!=='string'||!/^https:\/\/cdn\.vietqr\.io\/img\/(?:[a-zA-Z0-9_.-]|%20)+\.png$/.test(bank.logoUrl))throw invalid();
+  codes.add(bank.code);
+ }
+ return value as DriverBankOption[];
 }
 export type DriverQuery={search:string;status:string;vehicleType:string;page:number;pageSize?:number;operatingArea?:string};
 export async function listDrivers(query:DriverQuery,signal?:AbortSignal,officeDrafts=false){

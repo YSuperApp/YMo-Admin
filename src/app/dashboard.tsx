@@ -1,5 +1,5 @@
 import type { Metadata } from 'expo-router/server';
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -19,13 +19,13 @@ import { AuthGate } from '../components/auth/auth-gate';
 import { useAuth } from '../contexts/auth-context';
 import { useAdminOverview } from '../hooks/use-admin-overview';
 
-type Panel = { kind: 'trips' | 'account' | 'notifications' } | { kind: 'trip'; trip: Trip } | { kind: 'pending' | 'activity'; id: string } | { kind: 'section'; section: Section } | { kind: 'metric'; index: number };
+type Panel = { kind: 'account' | 'notifications' } | { kind: 'trip'; trip: Trip } | { kind: 'pending' | 'activity'; id: string } | { kind: 'section'; section: Section } | { kind: 'metric'; index: number };
 const metricLabels = ['Tổng chuyến xe', 'Tài xế đang hoạt động', 'Khách hàng hoạt động', 'Doanh thu nền tảng'];
 export function generateMetadata(): Metadata { return { title: 'Tổng quan | YMo Admin', description: 'Không gian quản trị vận hành và theo dõi dịch vụ YMo.' }; }
 
 export default function DashboardScreen() {
   const {section} = useLocalSearchParams<{section?:string}>();
-  return <AuthGate><DashboardContent key={section??'overview'} requestedSection={section} /></AuthGate>;
+  return <AuthGate>{section==='trips'?<Redirect href="/trips"/>:section==='consultation'?<Redirect href="/consultation"/>:section==='platform-fee'?<Redirect href="/platform-fee"/>:section==='withdrawals'?<Redirect href="/withdrawals"/>:<DashboardContent key={section??'overview'} requestedSection={section}/>}</AuthGate>;
 }
 
 function DashboardContent({requestedSection}:{requestedSection?:string}) {
@@ -36,12 +36,11 @@ function DashboardContent({requestedSection}:{requestedSection?:string}) {
   const [range, setRange] = useState<Range>('today'); const [dateOpen, setDateOpen] = useState(false);
   const [panel, setPanel] = useState<Panel | null>(() => {
     if(requestedSection==='account'||requestedSection==='notifications')return {kind:requestedSection};
-    if(requestedSection==='trips')return {kind:'trips'};
     if(requestedSection&&requestedSection!=='overview'&&navigation.some(item=>item.id===requestedSection))return {kind:'section',section:requestedSection as Section};
     return null;
   }); const [seen, setSeen] = useState(false);
   const { data, loading, error, reload } = useAdminOverview(range);
-  const active = panel?.kind === 'section' ? panel.section : panel?.kind === 'trips' ? 'trips' : 'overview';
+  const active = panel?.kind === 'section' ? panel.section : 'overview';
   const pending = data ? queueItems(data.queues) : [];
   const activities = data?.activities ?? [];
   const statuses: Record<string, Trip['status']> = { Completed: 'completed', InProgress: 'ongoing', Assigned: 'picking-up', Searching: 'searching', Arrived: 'arrived', Cancelled: 'cancelled', Unmatched: 'unmatched', PendingDispatch: 'pending-dispatch' };
@@ -51,9 +50,13 @@ function DashboardContent({requestedSection}:{requestedSection?:string}) {
   }));
   function navigate(section: Section) {
     setDrawer(false); setDateOpen(false);
+    if(section==='trips'){router.push('/trips');return;}
+    if(section==='consultation'){router.push('/consultation');return;}
+    if(section==='platform-fee'){router.push('/platform-fee');return;}
+    if(section==='withdrawals'){router.push('/withdrawals');return;}
     if(section==='drivers'){router.push('/drivers');return;}
     if(section==='driver-registration'){router.push('/driver-registration');return;}
-    setPanel(section === 'overview' ? null : section === 'trips' ? { kind: 'trips' } : { kind: 'section', section });
+    setPanel(section === 'overview' ? null : { kind: 'section', section });
   }
   async function signOut() {
     if (loggingOut) return;
@@ -63,7 +66,7 @@ function DashboardContent({requestedSection}:{requestedSection?:string}) {
     finally { setLoggingOut(false); }
   }
   if (!user) return null;
-  const title = panel === null ? null : panel.kind === 'trip' ? `Chuyến xe #${panel.trip.id}` : panel.kind === 'trips' ? 'Chuyến xe gần đây' : panel.kind === 'account' ? 'Tài khoản quản trị' : panel.kind === 'notifications' ? 'Hoạt động trong kỳ' : panel.kind === 'metric' ? metricLabels[panel.index] : panel.kind === 'section' ? navigation.find(item => item.id === panel.section)?.title ?? '' : panel.kind === 'pending' ? pending.find(item => item.id === panel.id)?.title ?? '' : 'Chi tiết hoạt động';
+  const title = panel === null ? null : panel.kind === 'trip' ? `Chuyến xe #${panel.trip.id}` : panel.kind === 'account' ? 'Tài khoản quản trị' : panel.kind === 'notifications' ? 'Hoạt động trong kỳ' : panel.kind === 'metric' ? metricLabels[panel.index] : panel.kind === 'section' ? navigation.find(item => item.id === panel.section)?.title ?? '' : panel.kind === 'pending' ? pending.find(item => item.id === panel.id)?.title ?? '' : 'Chi tiết hoạt động';
   const metricValues = data ? [data.metrics.trips, data.metrics.activeDrivers, data.metrics.activeCustomers, data.metrics.platformRevenue] : [];
   const metricDescriptions = ['Số chuyến được tạo trong khoảng thời gian đã chọn, gồm mọi trạng thái.', 'Tài xế có trạng thái hoạt động, đang online và có phiên chạy đang mở tại thời điểm tải dữ liệu.', 'Số khách có chuyến được tạo trong kỳ; mỗi tài khoản chỉ tính một lần.', 'Tổng hoa hồng đã thanh toán và đối soát trong kỳ, theo thời điểm đối soát.'];
   return <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={s.screen}>
@@ -83,8 +86,8 @@ function DashboardContent({requestedSection}:{requestedSection?:string}) {
           {!loading && !error && data && <>
             <MetricCards data={data.metrics} range={range} onSelect={index => { setDateOpen(false); setPanel({ kind: 'metric', index }); }} />
             <View style={[s.columns, !desktop && s.columnsStack]}>
-              <View style={s.mainColumn}><View style={[s.charts, width < 768 && s.chartsStack]}><RevenueChart key={range} data={data.chart} /><ServiceChart key={`service-${range}`} data={data.services} /></View><TripsTable trips={trips} onSelect={trip => setPanel({ kind: 'trip', trip })} onViewAll={() => setPanel({ kind: 'trips' })} /></View>
-              <View style={[s.rail, desktop ? { width: width >= 1280 ? 266 : 222 } : width >= 600 ? s.tabletRail : s.mobileRail]}><View style={!desktop && width >= 600 ? s.flex : undefined}><PendingCard data={data.queues} onSelect={id => setPanel({ kind: 'pending', id })} /></View><View style={!desktop && width >= 600 ? s.flex : undefined}><ActivityCard data={activities} onSelect={id => setPanel({ kind: 'activity', id })} /></View></View>
+              <View style={s.mainColumn}><View style={[s.charts, width < 768 && s.chartsStack]}><RevenueChart key={range} data={data.chart} /><ServiceChart key={`service-${range}`} data={data.services} /></View><TripsTable trips={trips} onSelect={trip => setPanel({ kind: 'trip', trip })} onViewAll={() => router.push('/trips')} /></View>
+              <View style={[s.rail, desktop ? { width: width >= 1280 ? 266 : 222 } : width >= 600 ? s.tabletRail : s.mobileRail]}><View style={!desktop && width >= 600 ? s.flex : undefined}><PendingCard data={data.queues} onSelect={id => id === 'withdrawal' ? router.push('/withdrawals') : setPanel({ kind: 'pending', id })} /></View><View style={!desktop && width >= 600 ? s.flex : undefined}><ActivityCard data={activities} onSelect={id => setPanel({ kind: 'activity', id })} /></View></View>
             </View>
             <Text style={s.footer}>{data.fromDate} – {data.toDate} · Cập nhật {new Date(data.generatedAt).toLocaleString('vi-VN', { timeZone: data.timeZone })}</Text>
           </>}
@@ -92,9 +95,9 @@ function DashboardContent({requestedSection}:{requestedSection?:string}) {
       </View>
     </View>
     {!desktop && <MobileSidebar open={drawer} onClose={() => setDrawer(false)} active={active} onNavigate={navigate} width={250} />}
-    <DetailPanel title={title} subtitle={panel?.kind === 'account' ? 'Tài khoản đang đăng nhập' : 'YMo Admin · Tổng quan'} onClose={() => setPanel(null)} wide={panel?.kind === 'trips'}>
+    <DetailPanel title={title} subtitle={panel?.kind === 'account' ? 'Tài khoản đang đăng nhập' : 'YMo Admin · Tổng quan'} onClose={() => setPanel(null)}>
       {panel?.kind === 'trip' && <><StatusBadge status={panel.trip.status} /><DetailRow label="Dịch vụ" value={panel.trip.service} /><DetailRow label="Tài xế" value={panel.trip.driver} /><DetailRow label="Khách hàng" value={panel.trip.customer} /><DetailRow label="Điểm đón" value={panel.trip.from} /><DetailRow label="Điểm đến" value={panel.trip.to} /><DetailRow label="Cước phí" value={panel.trip.fare === null ? 'Chưa có dữ liệu' : formatMoney(panel.trip.fare)} /><DetailRow label="Thời gian tạo" value={panel.trip.time} /></>}
-      {panel?.kind === 'trips' && <TripsTable trips={trips} full onSelect={trip => setPanel({ kind: 'trip', trip })} />}
+
       {panel?.kind === 'pending' && <><DetailRow label="Số lượng" value={formatNumber(pending.find(item => item.id === panel.id)?.count ?? 0)} /><DetailNote>{panel.id === 'complaints' ? 'Tổng yêu cầu hỗ trợ trong kỳ. Dữ liệu hiện chưa có trạng thái để xác định yêu cầu chưa xử lý.' : 'Số lượng đang chờ xử lý tại thời điểm tải dữ liệu. Giao diện tổng quan chỉ hiển thị thống kê.'}</DetailNote></>}
       {panel?.kind === 'activity' && <><DetailNote>{activities.find(item => item.id === panel.id)?.title}</DetailNote><DetailRow label="Thời gian" value={new Date(activities.find(item => item.id === panel.id)?.createdAt ?? '').toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })} /></>}
       {panel?.kind === 'notifications' && <ActivityCard data={activities} expanded onSelect={id => setPanel({ kind: 'activity', id })} />}
