@@ -1,0 +1,9 @@
+# Finance dashboard redesign
+
+Match the supplied reference in /finance: compact page header/date selector/export, five KPI cards (first blue), area chart plus revenue donut, three cashflow/reconciliation/withdrawal panels and tabbed recent transactions. Preserve existing responsive shell and Super Admin permission. Wallet remains balance plus ledger.
+
+Scope is frontend only. Use existing overview, system-wallet and withdrawal read APIs. Overview gives settled platform revenue/chart/change by selected today/week/month. Wallet provides lifetime collected fees/current trip hold and 50 recent ledger rows; withdrawals provide exact lifetime status counts and 50 recent requests. Clearly label lifetime/current metrics and recent-list limits. Filter displayed recent rows to selected Vietnam calendar period, without treating a page as an aggregate. Customer payment totals, driver payout totals, operating costs, service revenue split and reconciliation have no aggregate API; render unavailable placeholders/empty states, never invented amounts, comparisons, proportions or success statuses. Trip counts must not be used as revenue shares. Retain the trip-held amount in Finance.
+
+Interactions: date-range selection reloads period revenue, chart tabs show existing revenue series or unavailable states; table tabs switch rows or reconciliation empty state; view links go to wallet/withdrawals; export CSV contains explicit scope and displayed data with formula-injection escaping. Loading/error/retry/access-denied states, request cancellation, mobile cards and horizontally scrollable table when needed.
+
+Plan: model+focused tests -> data hook+dashboard components/styles -> switch /finance -> typecheck/lint/model suite -> static web export and browser tests at 390/768/1440 with synthetic APIs. Update handoff. No backend changes, migrations, commits or external publication.

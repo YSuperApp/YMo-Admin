@@ -35,7 +35,7 @@ export function LoginForm() {
 
   return <View style={[s.card, compact && s.compactCard]}>
     <View accessibilityLabel="YMo Admin" style={s.brand}>
-      <BrandMark size={compact ? 76 : 88} /><View><Text style={[s.brandName, compact && { fontSize: 39 }]}>YMo</Text><View style={s.adminPill}><Text style={s.adminText}>Admin</Text></View></View>
+      <BrandMark size={compact ? 200 : 240} />
     </View>
     <Text accessibilityRole="header" style={[s.title, compact && { fontSize: 20, lineHeight: 30 }]}>Đăng nhập hệ thống quản trị</Text>
     <Text style={s.subtitle}>Quản lý vận hành, tài xế, chuyến xe và tài chính của YMo</Text>
@@ -61,7 +61,7 @@ export function LoginForm() {
 
 const s = StyleSheet.create({
   card: { width: '100%', maxWidth: 510, backgroundColor: '#FFFFFFF5', borderRadius: 26, padding: 30, paddingTop: 32, paddingBottom: 28, boxShadow: '0 16px 60px #3B69CF18', borderColor: '#FFFFFF', borderWidth: 1 }, compactCard: { padding: 23, paddingTop: 30, paddingBottom: 24, borderRadius: 22 },
-  brand: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14, marginBottom: 24 }, brandName: { fontFamily: fonts.extraBold, color: '#0B143E', fontSize: 45, lineHeight: 55, letterSpacing: -1.5 }, adminPill: { backgroundColor: '#E0D8FF', borderRadius: 18, paddingHorizontal: 18, paddingVertical: 3, alignSelf: 'flex-start', marginTop: 1 }, adminText: { fontFamily: fonts.bold, fontSize: 17, lineHeight: 25, color: '#7835FF' },
+  brand: { alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 24 },
   title: { fontFamily: fonts.extraBold, fontSize: 22, lineHeight: 32, color: '#11173B', textAlign: 'center', letterSpacing: -.7 }, subtitle: { fontFamily: fonts.regular, color: '#676C80', fontSize: 11, lineHeight: 19, textAlign: 'center', marginTop: 6, marginBottom: 25 },
   fields: { gap: 12 }, inputWrap: { flexDirection: 'row', alignItems: 'center', gap: 11, borderWidth: 1, borderColor: '#DBDFED', backgroundColor: '#FFFFFF', borderRadius: 12, minHeight: 46, paddingLeft: 14, paddingRight: 5 }, focused: { borderColor: '#7D91FF', boxShadow: '0 0 0 3px #6682FF17' }, invalid: { borderColor: '#E58B98' }, input: { fontFamily: fonts.regular, fontSize: 12, color: '#242A43', flex: 1, minWidth: 0, minHeight: 44, paddingVertical: 10, outlineWidth: 0 }, visibility: { width: 38, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 9 },
   options: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 5, marginBottom: 12 }, remember: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 42 }, checkbox: { width: 18, height: 18, borderRadius: 4, borderColor: '#B9BDCD', borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' }, checkboxSelected: { backgroundColor: '#4048FF', borderColor: '#4048FF' }, rememberText: { fontFamily: fonts.regular, fontSize: 11, color: '#222947' }, forgot: { minHeight: 42, justifyContent: 'center' }, forgotText: { fontFamily: fonts.medium, color: '#8040FF', fontSize: 11 },

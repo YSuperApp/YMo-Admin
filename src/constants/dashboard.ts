@@ -1,10 +1,10 @@
-export type Section = 'overview' | 'trips' | 'drivers' | 'driver-registration' | 'customers' | 'finance' | 'promotions' | 'support' | 'complaints' | 'consultation' | 'reports' | 'settings' | 'platform-fee' | 'withdrawals';
+export type Section = 'overview' | 'trips' | 'drivers' | 'driver-registration' | 'customers' | 'finance' | 'promotions' | 'support' | 'complaints' | 'consultation' | 'reports' | 'settings' | 'platform-fee' | 'withdrawals' | 'system-wallet';
 export const navigationGroups:{id:string;title:string;sections:Section[]}[]=[
   {id:'operations',title:'Điều hành',sections:['overview','trips']},
   {id:'drivers',title:'Tài xế',sections:['drivers','driver-registration']},
   {id:'customers',title:'Khách hàng',sections:['customers']},
   {id:'customer-care',title:'Chăm sóc khách hàng',sections:['support','complaints','consultation']},
-  {id:'finance',title:'Tài chính',sections:['finance','withdrawals']},
+  {id:'finance',title:'Tài chính',sections:['finance','system-wallet','withdrawals']},
   {id:'business',title:'Kinh doanh',sections:['promotions','reports']},
   {id:'system',title:'Hệ thống',sections:['settings','platform-fee']},
 ];
@@ -17,6 +17,7 @@ export const navigation: { id: Section; title: string; icon: 'home' | 'bag' | 'd
   { id: 'driver-registration', title: 'Tạo mới tài xế', icon: 'users' }, { id: 'customers', title: 'Khách hàng', icon: 'users' },
   { id: 'finance', title: 'Tài chính', icon: 'finance', expandable: true }, { id: 'promotions', title: 'Khuyến mãi', icon: 'ticket' },
   { id: 'withdrawals', title: 'Yêu cầu rút tiền', icon: 'finance' },
+  { id: 'system-wallet', title: 'Ví admin', icon: 'finance' },
   { id: 'support', title: 'Hỗ trợ', icon: 'support' },
   { id: 'complaints', title: 'Khiếu nại', icon: 'complaints' },
   { id: 'consultation', title: 'Tư vấn', icon: 'consultation' },

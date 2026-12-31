@@ -81,3 +81,16 @@ test-results/
 !/docs/handoffs/admin-withdrawal-processing.md
 *.doc
 *.docx
+!/tests/service-requests.test.mjs
+!/tests/service-requests-browser.cjs
+!/docs/handoffs/service-requests.md
+!/tests/system-wallet.test.mjs
+!/tests/system-wallet-browser.cjs
+!/docs/handoffs/system-wallet.md
+!/tests/finance.test.mjs
+!/tests/finance-browser.cjs
+!/docs/specs/finance-dashboard.md
+!/docs/handoffs/finance-dashboard.md
+!/tests/wallet-design.test.mjs
+!/docs/specs/admin-wallet-redesign.md
+!/tests/finance-api.test.mjs

@@ -29,8 +29,7 @@ import Eye from 'lucide-react-native/icons/eye';
 import EyeOff from 'lucide-react-native/icons/eye-off';
 import LogIn from 'lucide-react-native/icons/log-in';
 import type { PropsWithChildren } from 'react';
-import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
+import { Image, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { statusLabels, type TripStatus } from '../../constants/dashboard';
 import { colors, fonts } from '../../constants/theme';
@@ -42,12 +41,11 @@ export function Icon({ name, size = 20, color = colors.ink, strokeWidth = 1.8 }:
   return <Component size={size} color={color} strokeWidth={strokeWidth} accessible={Platform.OS === 'web' ? undefined : false} aria-hidden={Platform.OS === 'web' ? true : undefined} />;
 }
 
-export function BrandMark({ size = 51 }: { size?: number }) {
-  return <Svg width={size} height={size * .94} viewBox="0 0 100 94" aria-hidden>
-    <Defs><LinearGradient id="brandBlue" x1="0" y1="0" x2="1" y2="1"><Stop stopColor="#00C6F7" /><Stop offset="1" stopColor="#0046F2" /></LinearGradient><LinearGradient id="brandWarm" x1=".8" y1="0" x2=".2" y2="1"><Stop stopColor="#FFD33B" /><Stop offset=".43" stopColor="#FF7635" /><Stop offset=".7" stopColor="#D805E5" /><Stop offset="1" stopColor="#6424FF" /></LinearGradient><LinearGradient id="brandOrbit"><Stop stopColor="#00C8FF" /><Stop offset="1" stopColor="#982DFF" /></LinearGradient></Defs>
-    <Path d="M11 12Q7 5 16 5H33Q38 5 41 11L63 45 43 68Z" fill="url(#brandBlue)" /><Path d="M66 8Q68 5 74 5H91Q98 5 94 12L48 85Q46 89 40 89H23Q17 89 21 81Z" fill="url(#brandWarm)" />
-    <Path d="M17 54C-8 71 9 88 54 73C73 67 89 55 82 48C102 60 68 82 30 86C-7 90-7 68 17 54Z" fill="url(#brandOrbit)" /><Path d="m87 29 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#FFD247" />
-  </Svg>;
+const brandLogo = require('../../../assets/brand/ymo-logo.png');
+const brandAspectRatio = 1774 / 887;
+
+export function BrandMark({ size = 156 }: { size?: number }) {
+  return <Image source={brandLogo} accessibilityLabel="YMo ? Move Your Way" resizeMode="contain" style={{ width: size, height: size / brandAspectRatio }} />;
 }
 
 export function Avatar({ name, size = 22, index = 0 }: { name: string; size?: number; index?: number }) {

@@ -15,7 +15,9 @@ export function withdrawalMoney(amount:string){return BigInt(amount).toLocaleStr
 export async function getAdminWithdrawals(query:WithdrawalQuery,signal?:AbortSignal):Promise<WithdrawalPage>{
  const params=new URLSearchParams({page:String(query.page),pageSize:String(query.pageSize)});
  if(query.search.trim())params.set('search',query.search.trim());if(query.status)params.set('status',query.status);
- const result=await adminRequest<unknown>('withdrawals?'+params,'GET',undefined,signal);
+ return parseWithdrawalPage(await adminRequest<unknown>('withdrawals?'+params,'GET',undefined,signal));
+}
+export function parseWithdrawalPage(result:unknown):WithdrawalPage{
  if(!object(result)||!Array.isArray(result.items)||!Number.isSafeInteger(result.page)||Number(result.page)<1||!Number.isSafeInteger(result.pageSize)||Number(result.pageSize)<1||Number(result.pageSize)>50||!Number.isSafeInteger(result.totalCount)||Number(result.totalCount)<result.items.length||result.items.length>Number(result.pageSize))throw Error('Danh sách rút tiền không hợp lệ.');
  const ids=new Set<string>();
  for(const row of result.items){

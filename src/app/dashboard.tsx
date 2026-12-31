@@ -25,7 +25,9 @@ export function generateMetadata(): Metadata { return { title: 'Tổng quan | YM
 
 export default function DashboardScreen() {
   const {section} = useLocalSearchParams<{section?:string}>();
-  return <AuthGate>{section==='trips'?<Redirect href="/trips"/>:section==='consultation'?<Redirect href="/consultation"/>:section==='platform-fee'?<Redirect href="/platform-fee"/>:section==='withdrawals'?<Redirect href="/withdrawals"/>:<DashboardContent key={section??'overview'} requestedSection={section}/>}</AuthGate>;
+  if(section==='finance')return <AuthGate><Redirect href="/finance"/></AuthGate>;
+  if(section==='support'||section==='complaints')return <AuthGate><Redirect href={section==='support'?'/support':'/complaints'}/></AuthGate>;
+  return <AuthGate>{section==='system-wallet'?<Redirect href="/system-wallet"/>:section==='trips'?<Redirect href="/trips"/>:section==='consultation'?<Redirect href="/consultation"/>:section==='platform-fee'?<Redirect href="/platform-fee"/>:section==='withdrawals'?<Redirect href="/withdrawals"/>:<DashboardContent key={section??'overview'} requestedSection={section}/>}</AuthGate>;
 }
 
 function DashboardContent({requestedSection}:{requestedSection?:string}) {
@@ -49,7 +51,10 @@ function DashboardContent({requestedSection}:{requestedSection?:string}) {
     fare: trip.fare, status: statuses[trip.status] ?? 'unknown', time: new Date(trip.createdAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }), from: trip.pickup, to: trip.destination,
   }));
   function navigate(section: Section) {
+    if(section==='finance'){router.push('/finance');return;}
+    if(section==='system-wallet'){router.push('/system-wallet');return;}
     setDrawer(false); setDateOpen(false);
+    if(section==='support'||section==='complaints'){router.push(section==='support'?'/support':'/complaints');return;}
     if(section==='trips'){router.push('/trips');return;}
     if(section==='consultation'){router.push('/consultation');return;}
     if(section==='platform-fee'){router.push('/platform-fee');return;}
