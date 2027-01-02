@@ -26,6 +26,7 @@ export function generateMetadata(): Metadata { return { title: 'Tổng quan | YM
 export default function DashboardScreen() {
   const {section} = useLocalSearchParams<{section?:string}>();
   if(section==='finance')return <AuthGate><Redirect href="/finance"/></AuthGate>;
+  if(section==='fare-rates')return <AuthGate><Redirect href="/fare-rates"/></AuthGate>;
   if(section==='support'||section==='complaints')return <AuthGate><Redirect href={section==='support'?'/support':'/complaints'}/></AuthGate>;
   return <AuthGate>{section==='system-wallet'?<Redirect href="/system-wallet"/>:section==='trips'?<Redirect href="/trips"/>:section==='consultation'?<Redirect href="/consultation"/>:section==='platform-fee'?<Redirect href="/platform-fee"/>:section==='withdrawals'?<Redirect href="/withdrawals"/>:<DashboardContent key={section??'overview'} requestedSection={section}/>}</AuthGate>;
 }
@@ -58,6 +59,7 @@ function DashboardContent({requestedSection}:{requestedSection?:string}) {
     if(section==='trips'){router.push('/trips');return;}
     if(section==='consultation'){router.push('/consultation');return;}
     if(section==='platform-fee'){router.push('/platform-fee');return;}
+    if(section==='fare-rates'){router.push('/fare-rates');return;}
     if(section==='withdrawals'){router.push('/withdrawals');return;}
     if(section==='drivers'){router.push('/drivers');return;}
     if(section==='driver-registration'){router.push('/driver-registration');return;}

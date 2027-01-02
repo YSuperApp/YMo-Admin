@@ -20,6 +20,7 @@ export default function RootLayout() {
       <Stack.Screen name="support" options={{ title: 'Hỗ trợ | YMo Admin' }} />
       <Stack.Screen name="complaints" options={{ title: 'Khiếu nại | YMo Admin' }} />
       <Stack.Screen name="platform-fee" options={{ title: 'Phí nền tảng | YMo Admin' }} />
+      <Stack.Screen name="fare-rates" options={{ title: 'Bảng giá cước | YMo Admin' }} />
       <Stack.Screen name="withdrawals" options={{ title: 'Yêu cầu rút tiền | YMo Admin' }} />
       <Stack.Screen name="system-wallet" options={{ title: 'Ví admin | YMo Admin' }} />
       <Stack.Screen name="finance" options={{ title: 'Tài chính | YMo Admin' }} />

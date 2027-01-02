@@ -94,3 +94,5 @@ test-results/
 !/tests/wallet-design.test.mjs
 !/docs/specs/admin-wallet-redesign.md
 !/tests/finance-api.test.mjs
+!/tests/fare-rates.test.mjs
+!/docs/handoffs/admin-fare-rates.md
